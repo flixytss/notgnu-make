@@ -1,8 +1,10 @@
 #include <cstdio>
 #include <cstdlib>
+#include <iostream>
 #include <print>
 #include <string>
 #include <aux.hpp>
+#include <tuple>
 
 int runcommand(std::string str, enum SemiFunctionModes mod) {
     FILE* p = popen(str.c_str(), "r");
@@ -32,10 +34,23 @@ void runfunction(Function func) {
     }
 }
 
-void Run(ActualData data) {
-    if (data.defaultgoal) {       
-        for (const auto d : data.defaultgoal->functionsdependencies)
-            for (const auto givenfunc : data.functions) if (d == givenfunc.name) runfunction(givenfunc);
-        runfunction(*data.defaultgoal);
+void Run(std::tuple<ActualData, std::string*> data) {
+    const ActualData actualdata = std::get<0>(data); std::string* passedfunction = std::get<1>(data);
+    if (passedfunction) {
+        for (const auto func : actualdata.functions) {
+            if (*passedfunction == func->name) {
+                for (const auto d : func->functionsdependencies)
+                    for (const auto givenfunc : actualdata.functions) if (d == givenfunc->name) runfunction(*givenfunc);
+                runfunction(*func);
+            }
+        } return;
+    }
+    if (actualdata.defaultgoal) {
+        for (const auto d : actualdata.defaultgoal->functionsdependencies)
+            for (const auto givenfunc : actualdata.functions) if (d == givenfunc->name) runfunction(*givenfunc);
+        runfunction(*actualdata.defaultgoal);
+    } else {
+        std::cerr << "[Seems there is nothing to be done]";
+        exit(1);
     }
 }

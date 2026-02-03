@@ -3,52 +3,28 @@
 #include <cstring>
 #include <fstream>
 #include <iostream>
+#include <print>
 #include <sstream>
 #include <string>
 #include <tuple>
 #include <vector>
 
 std::vector<std::tuple<std::string, int>> FileToVector(std::string filenm) {
-    std::ifstream f (filenm);
-    
-    std::string l;
-    int al = 1;
-    std::vector<std::tuple<std::string, int>> b;
+    std::ifstream f (filenm); std::string l; int al = 1; std::vector<std::tuple<std::string, int>> b;
     while (std::getline(f, l)) {
-        b.push_back(std::make_tuple(l, al));
-        al++;
+        b.push_back(std::make_tuple(l, al)); al++;
     }
-
     f.close();
-
     return b;
 }
 
 bool ischarin(std::string b, char c) {for (char l : b) if (l == c) return true; return false;}
-bool tabdetect(std::string line) {
-    int startingChar = 0;
-    for (char c : line) {
-        if ((c >= 0x21) && (c <= 0x7E)) break;
-        startingChar++;
-    }
-    if (startingChar >= 4) return true;
-    return false;
-}
-int tabsize(std::string line) {
-    int startingChar = 0;
-    for (char c : line) {
-        if ((c >= 0x21) && (c <= 0x7E)) break;
-        startingChar++;
-    }
-    return startingChar;
-}
+bool tabdetect(std::string line) {for (char c : line)if (c == '\t') return true; return false;}
+bool isempty(std::string str) {for (char c : str) if ((c >= 0x21) && (c <= 0x7E) || c == '\t') return false; return true;}
+int tabsize(std::string line) {int startingChar = 0; for (char c : line) { if ((c >= 0x21) && (c <= 0x7E)) break; startingChar++; } return startingChar;}
 std::vector<std::string> split(std::string str, char delimeter = ' ') {
-    std::vector<std::string> tokens;
-    std::stringstream ss(str);
-    std::string token;
-
+    std::vector<std::string> tokens; std::stringstream ss(str); std::string token;
     while (std::getline(ss, token, delimeter)) tokens.push_back(token);
-
     return tokens;
 }
 enum SemiFunctionModes returnmode(const char* str) {
@@ -65,39 +41,53 @@ enum SemiFunctionModes returnmode(const char* str) {
     return PLAINTEXT;
 }
 
-extern void Run(ActualData data);
-void Parsefl(std::string filenm) {
+extern void Run(std::tuple<ActualData, std::string*> data);
+void Parsefl(std::tuple<std::string, std::string*> data, bool debug) {
+    const std::string filenm = std::get<0>(data); std::string* passedfunction = std::get<1>(data);
     const std::vector<std::tuple<std::string, int>> Lines = FileToVector(filenm);
     ActualData Data;
 
+    if (debug) std::println("HERE");
+
     Function* ActualFunc = NULL;
     for (const auto tuple : Lines) {
-        std::string Line = std::get<0>(tuple);
+        const std::string Line = std::get<0>(tuple);
         const int LineNum = std::get<1>(tuple);
+        const bool TAB = tabdetect(Line);
+        
+        if (isempty(Line)) continue;
 
         // Functions
-        if (ischarin(Line, ':') && !tabdetect(Line)) {
+        if (debug) std::println("LINE: {}", Line);
+        if (ischarin(Line, ':') && !TAB) {
+            if (debug) std::println("FUNCTION: {}", Line);
             std::vector<std::string> parts = split(Line, ':');
 
-            Function func;
-            func.name = parts.at(0);
+            Function* func = new Function;
+            func->name = parts.at(0);
+            ActualFunc = func;
 
-            if (!func.name.size()+1 == Line.size()) {
-                for (const std::string dependency : split(parts.at(1))) func.functionsdependencies.push_back(dependency);
-                for (int i = 0; i < func.functionsdependencies.size(); i++) if (func.functionsdependencies.at(i).empty()) func.functionsdependencies.erase(func.functionsdependencies.begin() + i);
+            if (!func->name.size()+1 == Line.size()) {
+                for (const std::string dependency : split(parts.at(1))) func->functionsdependencies.push_back(dependency);
+                for (int i = 0; i < func->functionsdependencies.size(); i++) if (func->functionsdependencies.at(i).empty()) func->functionsdependencies.erase(func->functionsdependencies.begin() + i);
             }
 
             Data.functions.push_back(func);
-            ActualFunc = &Data.functions.at(Data.functions.size() - 1);
+            if (debug) std::println("NEW FUNCTION: {}", ActualFunc->name);
         }
-        if (tabdetect(Line)) {
+        if (TAB) {
             if ( !ActualFunc ) {
                 std::cerr << "Keyword invalid! At line: " << LineNum;
                 exit(1);
             }
+            if (debug) std::println("PUTTING SUB-FUNCTION ({}, Type {}) INTO {}", Line, (int)returnmode(Line.c_str()), ActualFunc->name);
             ActualFunc->subfunctions.push_back(std::make_tuple(Line, returnmode(Line.c_str())));
+            if (debug) for (const auto as : ActualFunc->subfunctions) std::println("SUB-FUNCTION: {}, FUNCTION FATHER: {}", std::get<0>(as), ActualFunc->name);
         }
+        if (debug) std::println("VALID TAB: {}, SIZE: {}", TAB, tabsize(Line));
         Data.defaultgoal = ActualFunc;
+
+        if (debug) for (const auto i : Data.functions) std::println("FUNCTIONS AVAIBLE: {}", i->name);
     }
-    Run(Data);
+    Run(std::make_tuple(Data, passedfunction));
 }

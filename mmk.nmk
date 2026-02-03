@@ -1,3 +1,6 @@
 func1:
-    -@echos family
-    -@echo works
+	@echo yes diddy
+func2:
+	@echo yes diddy 2
+func3:
+	@echo yes diddy 3

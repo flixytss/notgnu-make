@@ -1,28 +1,37 @@
+#include <aux.hpp>
+#include <cstdlib>
+#include <cstring>
 #include <filesystem>
+#include <print>
 #include <string>
+#include <tuple>
 
 // "notgnu-make" Project...
 
-extern void Parsefl(std::string filenm);
+extern void Parsefl(std::tuple<std::string, std::string*> data, bool debug = false);
 
 int main(int argc, char** argv) {
-    if ( argc <= 1 ) {
-        std::string filenm = "makefile.nmk";
+    std::string filenm = "makefile.nmk";
 
-        if ( !std::filesystem::exists(filenm) ) {
-            // Look around for a file to take
-            for (const auto fl : std::filesystem::directory_iterator(std::filesystem::current_path()))
-                if ( !std::filesystem::is_directory(fl) ) if ( fl.path().string().ends_with(".nmk") )
-                    filenm = fl.path().string();
+    if ( !std::filesystem::exists(filenm) ) {
+        // Look around for a file to take
+        for (const auto fl : std::filesystem::directory_iterator(std::filesystem::current_path()))
+            if ( !std::filesystem::is_directory(fl) ) if ( fl.path().string().ends_with(".nmk") )
+                filenm = fl.path().string();
+    }
+
+    std::string* pass = NULL;
+    for (int index = 1; index < argc ; index++) {
+        const std::string Argument = argv[index];
+
+        switch (s2i(Argument)) { // ADD ARGUMENTS
+            default:
+                pass = new std::string; pass->append(Argument);
+                break;
         }
-        Parsefl(filenm);
-
-        return 0;
     }
+    Parsefl(std::make_tuple(filenm, pass));
 
-    for (int index = 0; index < argc ; index++) {
-        // TODO
-    }
-
+    if (pass) delete pass;
     return 0;
 }

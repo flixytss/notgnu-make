@@ -25,7 +25,7 @@ struct Variable {
 };
 
 typedef struct ActualData {
-    std::vector<struct Function> functions;
+    std::vector<struct Function*> functions;
     std::vector<struct Variable> vars;
     struct Function* defaultgoal = NULL;
 } ActualData;
