@@ -1,6 +1,8 @@
 func1:
 	@echo yes diddy
 func2:
-	@echo yes diddy 2
-func3:
-	@echo yes diddy 3
+	-@echo yes diddy 2
+func3: func1 func2
+	echo Yes nigger \
+		Yes
+#dsiuofysoyhods

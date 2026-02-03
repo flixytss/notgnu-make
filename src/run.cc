@@ -50,7 +50,7 @@ void Run(std::tuple<ActualData, std::string*> data) {
             for (const auto givenfunc : actualdata.functions) if (d == givenfunc->name) runfunction(*givenfunc);
         runfunction(*actualdata.defaultgoal);
     } else {
-        std::cerr << "[Seems there is nothing to be done]";
+        std::cerr << "Seems that there is nothing to be done";
         exit(1);
     }
 }
