@@ -1,9 +1,6 @@
-Var1; fat niggers fat niggers efn067
+Var1; Var1Value, This is a string!,
 
-func1:
-	@echo %MAKE %DIR
-func2:
-	-@echo yes diddy 2
-func3: func1 func2
-	@echo Yes nigger \
-		Yes #as
+dependency:
+	@echo this is a dependencie.
+Function1: dependency
+	@echo %Var1 that was a string!!!

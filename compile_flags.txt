@@ -1,2 +1,7 @@
 -std=gnu++23
 -Iinclude
+-Wall
+-Wextra
+-Iinclude
+-Isrc
+-DDEBUG

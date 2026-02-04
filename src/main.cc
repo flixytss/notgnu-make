@@ -41,6 +41,7 @@ int main(int argc, char** argv) {
                 break;
         }
     }
+    if (debugmode) std::println("USING FILE: {}", filenm);
     Parsefl(std::make_tuple(filenm, pass), debugmode);
 
     if (pass) delete pass;

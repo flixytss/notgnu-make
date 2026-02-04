@@ -75,7 +75,7 @@ void Parsefl(std::tuple<std::string, std::string*> data, bool debug) {
                 if (isintuple(Data.vars, part)) { if (debug) std::println("IT IS");
                     for (const auto vardata : Data.vars) {
                         if (debug) std::println("VAR: {}", std::get<1>(vardata));
-                        replace += ' ' + std::get<1>(vardata);
+                        if (std::get<0>(vardata) == part) replace += ' ' + std::get<1>(vardata);
                     }
                     if (replace.at(0)==' ') replace.erase(0, 1);
                 }
@@ -120,7 +120,7 @@ void Parsefl(std::tuple<std::string, std::string*> data, bool debug) {
             if (debug) std::println("DIVIDED PARTS SIZE: {}", parts.size());
 
             if (parts.size() > 1) {
-                for (const std::string dependency : split(parts.at(1))) func->functionsdependencies.push_back(dependency);
+                for (const std::string &dependency : split(parts.at(1))) func->functionsdependencies.push_back(dependency);
                 for (int i = 0; i < func->functionsdependencies.size(); i++) if (func->functionsdependencies.at(i).empty()) func->functionsdependencies.erase(func->functionsdependencies.begin() + i);
             }
 
