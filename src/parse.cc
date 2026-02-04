@@ -1,6 +1,7 @@
 #include <aux.hpp>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <format>
 #include <fstream>
 #include <iostream>
@@ -23,7 +24,8 @@ bool ischarin(std::string b, char c) {for (char l : b) if (l == c) return true; 
 bool tabdetect(std::string line) {for (char c : line)if (c == '\t') return true; return false;}
 bool isempty(std::string str) {for (char c : str) if ((c >= 0x21) && (c <= 0x7E) || c == '\t') return false; return true;}
 int tabsize(std::string line) {int startingChar = 0; for (char c : line) { if ((c >= 0x21) && (c <= 0x7E)) break; startingChar++; } return startingChar;}
-std::vector<std::string> split(std::string str, char delimeter = ' ') {
+bool isintuple(std::vector<std::tuple<std::string, std::string>> vec, std::string name) {for (const auto tuple : vec) if (name == std::get<0>(tuple)) return true; return false;}
+std::vector<std::string> split(std::string str, char delimeter) {
     std::vector<std::string> tokens; std::stringstream ss(str); std::string token;
     while (std::getline(ss, token, delimeter)) tokens.push_back(token);
     return tokens;
@@ -48,7 +50,11 @@ void Parsefl(std::tuple<std::string, std::string*> data, bool debug) {
     const std::vector<std::tuple<std::string, int>> Lines = FileToVector(filenm);
     ActualData Data;
 
-    if (debug) std::println("HERE: parse.cc");
+    if (debug) std::println("HERE: parse.cc, {}", get_linux_executable_directory().string());
+
+    // Pre-defined vars
+    Data.vars.push_back(std::make_tuple("MAKE", get_linux_executable_directory().string()));
+    Data.vars.push_back(std::make_tuple("DIR", std::filesystem::current_path()));
 
     Function* ActualFunc = NULL;
     std::tuple<bool, int, void*> nextline_is_component;
@@ -56,6 +62,32 @@ void Parsefl(std::tuple<std::string, std::string*> data, bool debug) {
         std::string Line = std::get<0>(tuple);
         const int LineNum = std::get<1>(tuple);
         const bool TAB = tabdetect(Line);
+        const auto partsbwspaces = split(Line);
+
+        // Vars
+        std::string replace;
+        for (std::string part : partsbwspaces) {
+            if (debug) std::println("TESTING IF ITS VAR: {}", part);
+            if (part.starts_with('%')) {
+                if (debug) std::println("VAR WANTED: {}", part);
+                part.erase(0, 1);
+                
+                if (isintuple(Data.vars, part)) { if (debug) std::println("IT IS");
+                    for (const auto vardata : Data.vars) {
+                        if (debug) std::println("VAR: {}", std::get<1>(vardata));
+                        replace += ' ' + std::get<1>(vardata);
+                    }
+                    if (replace.at(0)==' ') replace.erase(0, 1);
+                }
+                else {
+                    if (debug) std::println("IT ISNT, USING THE ORIGINAL STRING");
+                    replace += " %" + part; if (replace.at(0)==' ') replace.erase(0, 1);
+                }
+            } else {
+                replace += ' ' + part; if (replace.at(0)==' ') replace.erase(0, 1);
+            }
+            if (debug) std::println("FINAL REMPLACE: {}", replace); Line = replace;
+        }
 
         if (std::get<0>(nextline_is_component)) {
             const int index = std::get<1>(nextline_is_component);
@@ -107,6 +139,23 @@ void Parsefl(std::tuple<std::string, std::string*> data, bool debug) {
 
             if (debug) for (const auto as : ActualFunc->subfunctions) std::println("SUB-FUNCTION: {}, FUNCTION FATHER: {}", std::get<0>(as), ActualFunc->name);
         }
+        
+        // Vars
+        if (!TAB && ischarin(Line, ';')) {
+            if (debug) std::println("VAR DETECTED: {}", LineNum);
+            auto parts = split(Line, ';');
+            const std::string varname = parts.at(0);
+
+            for (int i = 0; i < parts.size(); i++) if (isempty(parts[i])) parts.erase(parts.begin() + i);
+            if (parts.size() <= 1) {
+                std::cerr << "Define the fucking variable! At line: " << LineNum;
+                exit(1);
+            }
+            const std::string varvalue = parts.at(1);
+
+            Data.vars.push_back(std::make_tuple(varname, varvalue));
+        }
+
         if (debug) std::println("VALID TAB: {}, SIZE: {}", TAB, tabsize(Line));
         Data.defaultgoal = ActualFunc;
 

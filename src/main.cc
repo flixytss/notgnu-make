@@ -11,7 +11,11 @@
 
 extern void Parsefl(std::tuple<std::string, std::string*> data, bool debug = false);
 
+std::string programname;
+
 int main(int argc, char** argv) {
+    programname = split(argv[0], '/').back();
+
     std::string filenm = "makefile.nmk";
 
     std::ios::sync_with_stdio(false);
