@@ -43,3 +43,5 @@ static std::filesystem::path get_linux_executable_directory() {
  
     return exe_path.parent_path();
 }
+int runcommand(std::string str, enum SemiFunctionModes mod);
+std::string runcommand(std::string str);

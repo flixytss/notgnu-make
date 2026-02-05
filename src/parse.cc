@@ -66,25 +66,31 @@ void Parsefl(std::tuple<std::string, std::string*> data, bool debug) {
 
         // Vars
         std::string replace;
-        for (std::string part : partsbwspaces) {
-            if (debug) std::println("TESTING IF ITS VAR: {}", part);
-            if (part.starts_with('%')) {
-                if (debug) std::println("VAR WANTED: {}", part);
+        for (std::string partw : partsbwspaces) {
+            if (debug) std::println("TESTING IF ITS VAR: {}", partw);
+            if (partw.starts_with('%') && ischarin(partw, '#')) {
+                const std::vector<std::string> partsdivided = split(partw, '#');
+                std::string part = partsdivided.front();
+                if (debug) std::println("VAR WANTED: {}", partw);
                 part.erase(0, 1);
-                
+
                 if (isintuple(Data.vars, part)) { if (debug) std::println("IT IS");
                     for (const auto vardata : Data.vars) {
                         if (debug) std::println("VAR: {}", std::get<1>(vardata));
-                        if (std::get<0>(vardata) == part) replace += ' ' + std::get<1>(vardata);
+                        if (std::get<0>(vardata) == part) {
+                            replace += ' ' + std::get<1>(vardata);
+                            if (partsdivided.size() > 1) replace += partsdivided.back();
+                        }
                     }
                     if (replace.at(0)==' ') replace.erase(0, 1);
                 }
                 else {
                     if (debug) std::println("IT ISNT, USING THE ORIGINAL STRING");
-                    replace += " %" + part; if (replace.at(0)==' ') replace.erase(0, 1);
+                    replace += ' ' + partw; if (replace.at(0)==' ') replace.erase(0, 1);
+                    continue;
                 }
-            } else {
-                replace += ' ' + part; if (replace.at(0)==' ') replace.erase(0, 1);
+            } else if (!partw.starts_with('%')) {
+                replace += ' ' + partw; if (replace.at(0)==' ') replace.erase(0, 1);
             }
             if (debug) std::println("FINAL REMPLACE: {}", replace); Line = replace;
         }
@@ -101,7 +107,7 @@ void Parsefl(std::tuple<std::string, std::string*> data, bool debug) {
             Line.clear();
         }
         std::get<0>(nextline_is_component) = false;
-        
+
         if (isempty(Line)) continue;
 
         // Comments
@@ -139,7 +145,7 @@ void Parsefl(std::tuple<std::string, std::string*> data, bool debug) {
 
             if (debug) for (const auto as : ActualFunc->subfunctions) std::println("SUB-FUNCTION: {}, FUNCTION FATHER: {}", std::get<0>(as), ActualFunc->name);
         }
-        
+
         // Vars
         if (!TAB && ischarin(Line, ';')) {
             if (debug) std::println("VAR DETECTED: {}", LineNum);
@@ -151,7 +157,23 @@ void Parsefl(std::tuple<std::string, std::string*> data, bool debug) {
                 std::cerr << "Define the fucking variable! At line: " << LineNum;
                 exit(1);
             }
-            const std::string varvalue = parts.at(1);
+            std::string varvalue = parts.at(1);
+
+            // Parse functions
+            const std::vector<std::string> varparts = split(varvalue);
+            bool shellcommand = false; std::string commandshell;
+            for (int index = 0; index < varparts.size(); index++) {
+                const std::string part = varparts.at(index);
+                if (part == "~shell") {shellcommand = !shellcommand; continue;}
+				if (part.empty()) continue;
+                if (shellcommand) {
+                    commandshell += ' ' + part;
+                    if (debug) std::println("FORMING COMMANDSHELL: {}", part);
+                }
+            }
+            if (debug) std::println("USING SHELL COMMAND: {}", commandshell);
+			if (commandshell.size()) if (commandshell.at(0)==' ') commandshell.erase(0, 1);
+            if (!commandshell.empty()) {varvalue = runcommand(commandshell); if (varvalue.back() == '\n') varvalue.erase(varvalue.end() - 1);}
 
             Data.vars.push_back(std::make_tuple(varname, varvalue));
         }

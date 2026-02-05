@@ -1,6 +1,6 @@
-Var1; Var1Value, This is a string!,
+Var1; ~shell echo yes nigger
 
 dependency:
 	@echo this is a dependencie.
 Function1: dependency
-	@echo %Var1 that was a string!!!
+	echo %Var1#s

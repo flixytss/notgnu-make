@@ -19,6 +19,16 @@ int runcommand(std::string str, enum SemiFunctionModes mod) {
     delete [] buffer;
     return pclose(p) / 256;
 }
+std::string runcommand(std::string str) {
+    FILE* p = popen(str.c_str(), "r");
+
+    char* buffer = new char[PATH_MAX];
+	std::string buf;
+    while (std::fgets(buffer, sizeof buffer, p) != nullptr) {buf += (std::string){buffer};}
+
+    delete [] buffer;
+    return buf;
+}
 void runfunction(Function func) {
     for (const auto sub : func.subfunctions) {
         std::string str = std::get<0>(sub);

@@ -16,12 +16,14 @@ Var1; Var1Value, This is a string!,
 dependency:
 	@echo this is a dependency.
 Function1: dependency
-	@echo %Var1 that was a string!!!
+	@echo %Var1#this-is-not-part-of-the-variable-name that was a string!!!
 ```
 
 In this example we're using **Variables**, It's very easy to define. And then we have the **Functions**, it's just like make.  
 
 In the **Functions** we can use the functions dependencies (That's how i call it) int the Function1 section.
+
+Look closely. At the final of variable name is a '**#**', that is use to end the variable entry name.
 
 ### Pre-defined variables
 

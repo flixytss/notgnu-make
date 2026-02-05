@@ -1,0 +1,7 @@
+{
+  "clangd.arguments": [
+    "--background-index",
+    "--pch-storage=memory",
+    "-j=8"
+  ]
+}
