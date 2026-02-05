@@ -89,7 +89,7 @@ void Parsefl(std::tuple<std::string, std::string*> data, bool debug) {
                     replace += ' ' + partw; if (replace.at(0)==' ') replace.erase(0, 1);
                     continue;
                 }
-            } else if (!partw.starts_with('%')) {
+            } else {
                 replace += ' ' + partw; if (replace.at(0)==' ') replace.erase(0, 1);
             }
             if (debug) std::println("FINAL REMPLACE: {}", replace); Line = replace;

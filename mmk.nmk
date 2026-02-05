@@ -1,6 +1,6 @@
-Var1; ~shell echo yes nigger
+Var1; ~shell echo \nausgh
 
 dependency:
 	@echo this is a dependencie.
 Function1: dependency
-	echo %Var1#s
+	echo %Var1#
